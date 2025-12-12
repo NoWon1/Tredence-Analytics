@@ -39,7 +39,7 @@ tests/              # Unit and integration tests
 
 3. **Run Tests**:
    ```bash
-   python tests/test_workflow.py
+   pytest
    ```
 
 ## Usage
@@ -88,13 +88,3 @@ You can compose a new graph using registered tools.
 - **Clean Architecture**: Separation of concerns between the Engine (logic), Registry (tools), and API (interface).
 - **In-Memory Storage**: For simplicity, graphs and run states are stored in memory. In a production system, this would be replaced by Redis or Postgres.
 - **Explicit State**: Nodes explicitly return state updates, which are merged into the shared state. This makes data flow predictable.
-
-## Future Improvements
-
-- **Persistence**: Add SQLite/Postgres support for persisting graph definitions and execution history.
-- **Distributed Execution**: Use Celery or temporal.io for executing nodes on distributed workers.
-- **Visualizer**: A frontend to visualize the graph topology and execution path.
-- **Sandboxing**: Run code execution nodes in isolated environments (Docker/WASM).
-
-## Author
-Submitted for AI Engineering Intern Role.

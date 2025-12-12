@@ -1,0 +1,33 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.0.2, pluggy-1.5.0 -- C:\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\adity\OneDrive\Desktop\Coding\Tredence-Analytics-Assignment
+plugins: anyio-4.9.0, typeguard-2.13.3
+collecting ... collected 4 items
+
+tests/test_api.py::test_read_root PASSED                                 [ 25%]
+tests/test_api.py::test_list_tools PASSED                                [ 50%]
+tests/test_api.py::test_run_preloaded_workflow FAILED                    [ 75%]
+tests/test_api.py::test_create_and_run_dynamic_graph PASSED              [100%]
+
+================================== FAILURES ===================================
+_________________________ test_run_preloaded_workflow _________________________
+
+    def test_run_preloaded_workflow():
+        # Test the hardcoded 'code-review-agent'
+        payload = {
+            "graph_id": "code-review-agent",
+            "initial_state": {
+                "code": "def foo():\n    print('hello')",
+                "threshold": 80
+            }
+        }
+        response = client.post("/graph/run", json=payload)
+>       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_api.py:35: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_api.py::test_run_preloaded_workflow - assert 404 == 200
+========================= 1 failed, 3 passed in 1.68s =========================
