@@ -11,6 +11,8 @@ Built with **FastAPI** and **Python 3.10+**.
 - **Conditional Branching**: Dynamic routing based on state values.
 - **Looping**: Support for iterative refinement loops (e.g., "improve until quality met").
 - **Tool Registry**: Decoupled tool registration system.
+- **Persistence**: SQLite-based storage for graphs and execution history (using `aiosqlite`).
+- **Robustness**: Node retry mechanism with exponential backoff for transient failures.
 - **Async Support**: Built on `asyncio` for non-blocking execution.
 - **REST API**: Create and run workflows via HTTP endpoints.
 

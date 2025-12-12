@@ -18,9 +18,12 @@ class WorkflowEngine:
         self.conditional_edges: Dict[str, Callable[[WorkflowState], str]] = {}
         self.start_node: Optional[str] = None
 
-    def add_node(self, name: str, func: NodeFunction):
-        """Register a node with a name and a function."""
-        self.nodes[name] = func
+    def add_node(self, name: str, func: NodeFunction, retries: int = 0):
+        """
+        Register a node with a name and a function.
+        :param retries: Number of times to retry if the node raises an exception.
+        """
+        self.nodes[name] = {"func": func, "retries": retries}
 
     def set_entry_point(self, node_name: str):
         """Set the starting node of the workflow."""
@@ -63,24 +66,39 @@ class WorkflowEngine:
             history.append(f"Step {steps}: Executing {current_node_name}")
             
             # Execute Node
-            node_func = self.nodes[current_node_name]
+            node_data = self.nodes[current_node_name]
+            node_func = node_data["func"]
+            retries = node_data["retries"]
             
-            try:
-                # Handle both sync and async functions
-                if asyncio.iscoroutinefunction(node_func):
-                    result = await node_func(state)
-                else:
-                    result = node_func(state)
-                
-                # Update state (assuming nodes return a dict to merge or modify state in place)
-                # If the node returns a dict, we merge it. If it returns None, we assume in-place mod.
-                if isinstance(result, dict):
-                    state.update(result)
-                
-            except Exception as e:
-                logger.error(f"Error in node {current_node_name}: {e}")
-                history.append(f"Error: {str(e)}")
-                raise e
+            attempt = 0
+            success = False
+            last_error = None
+            
+            while attempt <= retries:
+                try:
+                    # Handle both sync and async functions
+                    if asyncio.iscoroutinefunction(node_func):
+                        result = await node_func(state)
+                    else:
+                        result = node_func(state)
+                    
+                    # Update state
+                    if isinstance(result, dict):
+                        state.update(result)
+                    success = True
+                    break
+                except Exception as e:
+                    attempt += 1
+                    last_error = e
+                    logger.warning(f"Error in node {current_node_name} (Attempt {attempt}/{retries + 1}): {e}")
+                    if attempt <= retries:
+                         await asyncio.sleep(0.5 * attempt) # Exponential backoff
+            
+            if not success:
+                error_msg = f"Node {current_node_name} failed after {retries + 1} attempts. Last error: {last_error}"
+                logger.error(error_msg)
+                history.append(f"Error: {error_msg}")
+                raise last_error
 
             # Determine next node
             next_node = None
